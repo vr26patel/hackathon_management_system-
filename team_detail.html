@@ -1,0 +1,294 @@
+{% extends 'base.html' %}
+{% load team_filters %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Team Information Card -->
+            <div class="card shadow-lg border-0 rounded-3 mb-4">
+                <div class="card-header bg-gradient bg-primary text-white rounded-top-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0">
+                            <i class="fas fa-users me-2"></i>{{ team.name }}
+                        </h3>
+                        <span class="badge bg-light text-dark fs-6">
+                            {{ team.member_count }}/{{ team.hackathon.max_team_size }} Members
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-trophy text-warning me-2"></i>Hackathon</h5>
+                            <p class="mb-3">{{ team.hackathon.title }}</p>
+                            
+                            <h5><i class="fas fa-calendar-alt text-info me-2"></i>Created</h5>
+                            <p class="mb-3">{{ team.created_at|date:"F d, Y" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-crown text-warning me-2"></i>Team Leader</h5>
+                            <p class="mb-3">
+                                {% if team.leader %}
+                                    {{ team.leader.get_full_name|default:team.leader.username }}
+                                    {% if team.leader == request.user %}
+                                        <span class="badge bg-success ms-2">You</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-muted">No leader assigned</span>
+                                {% endif %}
+                            </p>
+                            
+                            <h5><i class="fas fa-info-circle text-primary me-2"></i>Status</h5>
+                            <p class="mb-0">
+                                {% if team.is_full %}
+                                    <span class="badge bg-danger">Team Full</span>
+                                {% else %}
+                                    <span class="badge bg-success">Open for Members</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Members Card -->
+            <div class="card shadow-lg border-0 rounded-3 mb-4">
+                <div class="card-header bg-gradient bg-success text-white rounded-top-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="fas fa-user-friends me-2"></i>Team Members
+                        </h4>
+                        {% if is_leader and team.can_add_member %}
+                            <a href="{% url 'invite_team_member' team.id %}" class="btn btn-light btn-sm">
+                                <i class="fas fa-plus me-1"></i>Invite Member
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    {% if team.members.all %}
+                        <div class="row">
+                            {% for member in team.members.all %}
+                                <div class="col-md-6 col-lg-4 mb-3">
+                                    <div class="card border-0 shadow-sm h-100">
+                                        <div class="card-body text-center">
+                                            <div class="mb-3">
+                                                <i class="fas fa-user-circle fa-3x text-primary"></i>
+                                            </div>
+                                            <h6 class="card-title mb-1">
+                                                {% if member.first_name or member.last_name %}
+                                                    {{ member.first_name }} {{ member.last_name }}
+                                                {% else %}
+                                                    {{ member.username }}
+                                                {% endif %}
+                                            </h6>
+                                            <p class="text-muted small mb-2">@{{ member.username }}</p>
+                                            
+                                            {% if member == team.leader %}
+                                                <span class="badge bg-warning text-dark mb-2">
+                                                    <i class="fas fa-crown me-1"></i>Leader
+                                                </span>
+                                            {% endif %}
+                                            
+                                            {% if member == request.user %}
+                                                <span class="badge bg-success mb-2">You</span>
+                                            {% endif %}
+                                            
+                                            {% if is_leader and member != request.user %}
+                                                <div class="mt-2">
+                                                    <button class="btn btn-outline-danger btn-sm" 
+                                                            data-bs-toggle="modal" 
+                                                            data-bs-target="#removeMemberModal{{ member.id }}">
+                                                        <i class="fas fa-user-minus me-1"></i>Remove
+                                                    </button>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Remove Member Modal -->
+                                {% if is_leader and member != request.user %}
+                                    <div class="modal fade" id="removeMemberModal{{ member.id }}" tabindex="-1">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Remove Team Member</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p>Are you sure you want to remove <strong>{{ member.get_full_name|default:member.username }}</strong> from the team?</p>
+                                                    <p class="text-muted small">This action cannot be undone.</p>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                    <form method="POST" action="{% url 'remove_team_member' team.id member.id %}" class="d-inline">
+                                                        {% csrf_token %}
+                                                        <button type="submit" class="btn btn-danger">Remove Member</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No members yet</h5>
+                            <p class="text-muted">Start by inviting team members!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Pending Invitations Card -->
+            {% if pending_invitations %}
+                <div class="card shadow-lg border-0 rounded-3 mb-4">
+                    <div class="card-header bg-gradient bg-warning text-dark rounded-top-3">
+                        <h4 class="mb-0">
+                            <i class="fas fa-clock me-2"></i>Pending Invitations
+                        </h4>
+                    </div>
+                    <div class="card-body p-4">
+                        {% for invitation in pending_invitations %}
+                            <div class="d-flex justify-content-between align-items-center p-3 border rounded mb-2">
+                                <div>
+                                    <h6 class="mb-1">{{ invitation.invitee_email }}</h6>
+                                    <small class="text-muted">
+                                        Invited by {{ invitation.inviter.get_full_name|default:invitation.inviter.username }}
+                                        on {{ invitation.created_at|date:"M d, Y" }}
+                                    </small>
+                                    {% if invitation.message %}
+                                        <p class="mb-0 mt-1 small">{{ invitation.message }}</p>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <small class="text-muted d-block">
+                                        Expires: {{ invitation.expires_at|date:"M d, Y" }}
+                                    </small>
+                                    {% if is_leader %}
+                                        <button class="btn btn-outline-danger btn-sm mt-1" 
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#cancelInvitationModal{{ invitation.id }}">
+                                            <i class="fas fa-times me-1"></i>Cancel
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Team Actions Card -->
+            <div class="card shadow-lg border-0 rounded-3 mb-4">
+                <div class="card-header bg-gradient bg-info text-white rounded-top-3">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cogs me-2"></i>Team Actions
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="d-grid gap-3">
+                        {% if is_leader %}
+                            {% if team.members.count > 1 %}
+                                <a href="{% url 'transfer_leadership' team.id %}" class="btn btn-warning">
+                                    <i class="fas fa-crown me-2"></i>Transfer Leadership
+                                </a>
+                            {% endif %}
+                            
+                            {% if team.can_add_member %}
+                                <a href="{% url 'search_team_members' team.id %}" class="btn btn-success">
+                                    <i class="fas fa-search me-2"></i>Find Members
+                                </a>
+                            {% endif %}
+                        {% endif %}
+                        
+                        <a href="{% url 'event_detail' team.hackathon.id %}" class="btn btn-outline-primary">
+                            <i class="fas fa-trophy me-2"></i>View Hackathon
+                        </a>
+                        
+                        {% if team.registration and team.registration.submission %}
+                            <a href="{% url 'view_submission' team.hackathon.id %}" class="btn btn-outline-success">
+                                <i class="fas fa-folder-open me-2"></i>View Project
+                            </a>
+                        {% else %}
+                            <a href="{% url 'submit_project' team.hackathon.id %}" class="btn btn-outline-success">
+                                <i class="fas fa-upload me-2"></i>Submit Project
+                            </a>
+                        {% endif %}
+                        
+                        <a href="{% url 'leave_team_confirm' team.id %}" class="btn btn-outline-danger">
+                            <i class="fas fa-sign-out-alt me-2"></i>Leave Team
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Stats Card -->
+            <div class="card shadow-lg border-0 rounded-3">
+                <div class="card-header bg-gradient bg-secondary text-white rounded-top-3">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Team Statistics
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h4 class="text-primary">{{ team.member_count }}</h4>
+                            <small class="text-muted">Members</small>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-success">{{ team.hackathon.max_team_size }}</h4>
+                            <small class="text-muted">Max Size</small>
+                        </div>
+                    </div>
+                    <hr>
+                    <!-- <div class="progress mb-3">
+                        <div class="progress-bar bg-success" 
+                             style="width: {{ team.member_count|percentage:team.hackathon.max_team_size }}%">
+                        </div>
+                    </div> -->
+                    <small class="text-muted">
+                        {{ team.member_count }} of {{ team.hackathon.max_team_size }} spots filled
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cancel Invitation Modals -->
+{% for invitation in pending_invitations %}
+    {% if is_leader %}
+        <div class="modal fade" id="cancelInvitationModal{{ invitation.id }}" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Cancel Invitation</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Are you sure you want to cancel the invitation to <strong>{{ invitation.invitee_email }}</strong>?</p>
+                        <p class="text-muted small">This action cannot be undone.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep Invitation</button>
+                        <form method="POST" action="{% url 'cancel_invitation' invitation.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-times me-1"></i>Cancel Invitation
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endfor %}
+
+{% endblock %}

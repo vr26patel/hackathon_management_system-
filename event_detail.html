@@ -1,0 +1,207 @@
+{% extends 'base.html' %} {% block content %}
+<div class="container mt-4">
+    {% if hackathon.banner_image %}
+    <div class="mb-4">
+        <img src="{{ hackathon.banner_image.url }}" class="img-fluid rounded shadow" alt="{{ hackathon.title }}" style="max-height: 400px; width: 100%; object-fit: cover;">
+    </div>
+    {% endif %}
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h1 class="card-title mb-3">
+                        <i class="fas fa-trophy text-warning me-2"></i>
+                        {{ hackathon.title|default_if_none:"" }}
+                    </h1>
+                    <p class="card-text lead mb-4">{{ hackathon.description }}</p>
+                    
+                    {% if hackathon.problem_statements %}
+                    <div class="alert alert-info mb-4">
+                        <h5><i class="fas fa-lightbulb me-2"></i>Problem Statements / Themes</h5>
+                        <p class="mb-0">{{ hackathon.problem_statements|linebreaks }}</p>
+                    </div>
+                    {% endif %}
+
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <h5>
+                                <i class="fas fa-calendar-day text-success me-2"></i>Start Date
+                            </h5>
+                            <p>{{ hackathon.start_date|date:"F d, Y" }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <h5>
+                                <i class="fas fa-calendar-times text-danger me-2"></i>End Date
+                            </h5>
+                            <p>{{ hackathon.end_date|date:"F d, Y" }}</p>
+                        </div>
+                        {% if hackathon.registration_deadline %}
+                        <div class="col-md-4">
+                            <h5>
+                                <i class="fas fa-calendar-check text-warning me-2"></i>Registration Deadline
+                            </h5>
+                            <p>{{ hackathon.registration_deadline|date:"F d, Y" }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>
+                                <i class="fas fa-map-marker-alt text-info me-2"></i>Location
+                            </h5>
+                            <p>{{ hackathon.location }}</p>
+                        </div>
+                        {% if hackathon.prize %}
+                        <div class="col-md-6">
+                            <h5>
+                                <i class="fas fa-gift text-primary me-2"></i>Prize
+                            </h5>
+                            <p>{{ hackathon.prize }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <small class="text-muted">
+                            <i class="fas fa-users me-1"></i>{{ registration_count }} registered
+                            <span class="ms-3"><i class="fas fa-user-friends me-1"></i>{{ teams.count }} teams</span>
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user-cog me-2"></i>Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if is_registered %}
+                    <div class="alert alert-success" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>You are
+                        registered for this hackathon!
+                    </div>
+                    
+                    {% if user_team %}
+                        <div class="alert alert-info" role="alert">
+                            <i class="fas fa-users me-2"></i>You are part of team: <strong>{{ user_team.name }}</strong>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'team_detail' user_team.id %}" class="btn btn-primary">
+                                <i class="fas fa-cog me-2"></i>Manage Team
+                            </a>
+                            <a href="{% url 'submit_project' event.pk %}" class="btn btn-success">
+                                <i class="fas fa-upload me-2"></i>Submit Project
+                            </a>
+                            <a href="{% url 'unregister_from_event' event.pk %}" class="btn btn-outline-danger">
+                                <i class="fas fa-user-times me-2"></i>Unregister
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="d-grid gap-2">
+                            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#teamModal">
+                                <i class="fas fa-users me-2"></i>Create Team & Register
+                            </button>
+                            {% if available_teams %}
+                                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#joinTeamModal">
+                                    <i class="fas fa-user-plus me-2"></i>Join Existing Team
+                                </button>
+                            {% endif %}
+                            <a href="{% url 'submit_project' event.pk %}" class="btn btn-success">
+                                <i class="fas fa-upload me-2"></i>Submit Project
+                            </a>
+                            <a href="{% url 'unregister_from_event' event.pk %}" class="btn btn-outline-danger">
+                                <i class="fas fa-user-times me-2"></i>Unregister
+                            </a>
+                        </div>
+                    {% endif %}
+                    {% else %}
+                    <div class="alert alert-info" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>Join this
+                        hackathon to participate!
+                    </div>
+                    <div class="d-grid">
+                        <button
+                            type="button"
+                            class="btn btn-primary"
+                            data-bs-toggle="modal"
+                            data-bs-target="#teamModal"
+                        >
+                            <i class="fas fa-users me-2"></i>Create Team &
+                            Register
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Team Modal -->
+<div class="modal fade" id="teamModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Create Team for {{ hackathon.title }}</h5>
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                ></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="{% url 'create_team' hackathon.pk %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Team name</label>
+                        {{ form.name }}
+                    </div>
+                    <button type="submit" class="btn btn-success">
+                        Create Team & Register
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Join Team Modal -->
+{% if available_teams %}
+<div class="modal fade" id="joinTeamModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Join Existing Team</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted mb-3">Select a team to join:</p>
+                <div class="list-group">
+                    {% for team in available_teams %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">{{ team.name }}</h6>
+                                    <small class="text-muted">
+                                        {{ team.member_count }}/{{ hackathon.max_team_size }} members
+                                    </small>
+                                </div>
+                                <a href="{% url 'join_team' team.id %}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-user-plus me-1"></i>Join
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

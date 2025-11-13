@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0"><i class="fas fa-trophy me-2"></i>Leaderboard</h2>
+        <a href="{% url 'judges_hackathons' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i>Back to Hackathons
+        </a>
+    </div>
+    
+    <!-- Hackathon Info -->
+    {% if hackathon %}
+    <div class="alert alert-info mb-4">
+        <i class="fas fa-info-circle me-2"></i>
+        <strong>Hackathon:</strong> {{ hackathon.title }}
+        <br>
+        <small>
+            <i class="fas fa-calendar me-1"></i>{{ hackathon.start_date|date:"M d, Y" }} - {{ hackathon.end_date|date:"M d, Y" }}
+        </small>
+    </div>
+    {% endif %}
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-light">
+            <h5 class="mb-0"><i class="fas fa-list-ol me-2"></i>Rankings</h5>
+        </div>
+        <div class="card-body">
+            {% if leaderboard %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th width="80">Rank</th>
+                            <th>Team/Participant</th>
+                            <th>Hackathon</th>
+                            <th class="text-center">Judges</th>
+                            <th class="text-center">Avg Score</th>
+                            <th class="text-center">Total Score</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in leaderboard %}
+                        <tr {% if item.rank <= 3 %}class="table-warning fw-bold"{% endif %}>
+                            <td>
+                                {% if item.rank == 1 %}
+                                <i class="fas fa-trophy text-warning fa-2x"></i>
+                                {% elif item.rank == 2 %}
+                                <i class="fas fa-medal text-secondary fa-2x"></i>
+                                {% elif item.rank == 3 %}
+                                <i class="fas fa-medal text-warning fa-2x"></i>
+                                {% else %}
+                                <h5>#{{ item.rank }}</h5>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <strong>{{ item.team_name }}</strong>
+                                {% if item.submission.team %}
+                                    <br><small class="text-muted">Team</small>
+                                {% else %}
+                                    <br><small class="text-muted">Individual</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'view_submission' item.submission.registration.hackathon.pk %}" class="text-decoration-none">
+                                    {{ item.submission.registration.hackathon.title }}
+                                </a>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-info">{{ item.num_judges|default:0 }} Judge{{ item.num_judges|pluralize }}</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-success fs-6">{{ item.avg_score }}/40</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-primary fs-6">{{ item.total_score }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center text-muted py-5">
+                <i class="fas fa-trophy fa-3x mb-3 d-block text-muted"></i>
+                <h5>No Scores Yet</h5>
+                <p>Judges need to score submissions first to see the leaderboard.</p>
+                <a href="{% url 'judge_submissions' hackathon.id %}" class="btn btn-primary mt-2">
+                    <i class="fas fa-gavel me-1"></i>View Submissions to Score
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h3 class="mb-0">
+                        <i class="fas fa-star me-2"></i>
+                        Project Scores - {{ submission.registration.hackathon.title }}
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <!-- Project Information -->
+                    <div class="mb-4">
+                        <h5><i class="fas fa-info-circle me-2"></i>Project Information</h5>
+                        <div class="alert alert-info">
+                            <p><strong>Project:</strong> {{ submission.registration.hackathon.title }}</p>
+                            <p><strong>Submitted by:</strong> 
+                                {% if submission.registration.user.first_name or submission.registration.user.last_name %}
+                                    {{ submission.registration.user.first_name }} {{ submission.registration.user.last_name }}
+                                {% else %}
+                                    {{ submission.registration.user.username }}
+                                {% endif %}
+                            </p>
+                            <p><strong>Submission Date:</strong> {{ submission.submitted_at|date:"M d, Y H:i" }}</p>
+                        </div>
+                    </div>
+
+                    {% if scores %}
+                        <!-- Scores Summary -->
+                        <div class="mb-4">
+                            <h5><i class="fas fa-chart-bar me-2"></i>Scores Summary</h5>
+                            <div class="row">
+                                {% for score in scores %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="card border-primary">
+                                        <div class="card-header bg-primary text-white">
+                                            <h6 class="mb-0">Judge: {{ score.judge.user.username }}</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row text-center">
+                                                <div class="col-3">
+                                                    <div class="border rounded p-2">
+                                                        <h6 class="text-primary mb-0">{{ score.innovation }}</h6>
+                                                        <small class="text-muted">Innovation</small>
+                                                    </div>
+                                                </div>
+                                                <div class="col-3">
+                                                    <div class="border rounded p-2">
+                                                        <h6 class="text-success mb-0">{{ score.impact }}</h6>
+                                                        <small class="text-muted">Impact</small>
+                                                    </div>
+                                                </div>
+                                                <div class="col-3">
+                                                    <div class="border rounded p-2">
+                                                        <h6 class="text-info mb-0">{{ score.presentation }}</h6>
+                                                        <small class="text-muted">Presentation</small>
+                                                    </div>
+                                                </div>
+                                                <div class="col-3">
+                                                    <div class="border rounded p-2">
+                                                        <h6 class="text-warning mb-0">{{ score.technical_quality }}</h6>
+                                                        <small class="text-muted">Technical</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="text-center mt-3">
+                                                <h5 class="text-primary">Total: {{ score.total_score }}/40</h5>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Feedback Section -->
+                        <div class="mb-4">
+                            <h5><i class="fas fa-comments me-2"></i>Judge Feedback</h5>
+                            {% for score in scores %}
+                            <div class="card mb-3">
+                                <div class="card-header">
+                                    <strong>Feedback from {{ score.judge.user.username }}</strong>
+                                    <small class="text-muted float-end">{{ score.scored_at|date:"M d, Y H:i" }}</small>
+                                </div>
+                                <div class="card-body">
+                                    <p class="card-text">{{ score.feedback|linebreaks }}</p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Average Score -->
+                        <div class="alert alert-success">
+                            <h6 class="mb-2"><i class="fas fa-trophy me-1"></i>Overall Performance</h6>
+                            {% with avg_score=scores|length %}
+                            {% if avg_score > 0 %}
+                                {% with total=scores|length %}
+                                {% with avg=total|add:"0" %}
+                                <p class="mb-1"><strong>Average Score:</strong> 
+                                    {% for score in scores %}
+                                        {% if forloop.first %}{{ score.total_score }}{% else %}+ {{ score.total_score }}{% endif %}
+                                    {% endfor %} 
+                                    ÷ {{ scores|length }} = 
+                                    <span class="badge bg-success">
+                                        {% for score in scores %}
+                                            {% if forloop.first %}{{ score.total_score }}{% else %}{{ score.total_score|add:forloop.counter0 }}{% endif %}
+                                        {% endfor %}
+                                    </span>/40
+                                </p>
+                                {% endwith %}
+                                {% endwith %}
+                            {% endif %}
+                            {% endwith %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <div class="mb-4">
+                                <i class="fas fa-star fa-5x text-muted"></i>
+                            </div>
+                            <h4 class="text-muted">No scores yet</h4>
+                            <p class="text-muted">Your project hasn't been scored by judges yet. Check back later!</p>
+                        </div>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'my_submissions' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Back to My Submissions
+                        </a>
+                        <a href="{% url 'view_submission' submission.registration.hackathon.pk %}" class="btn btn-info">
+                            <i class="fas fa-eye me-1"></i>View Project Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0 rounded-3">
+                <div class="card-header bg-gradient bg-warning text-dark rounded-top-3">
+                    <h3 class="mb-0">
+                        <i class="fas fa-crown me-2"></i>Transfer Team Leadership
+                    </h3>
+                </div>
+                <div class="card-body p-5">
+                    <div class="alert alert-warning" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Important:</strong> Transferring leadership will make you a regular team member. 
+                        The new leader will have full control over the team.
+                    </div>
+
+                    <div class="alert alert-info" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Team:</strong> {{ team.name }} | 
+                        <strong>Current Leader:</strong> {{ team.leader.get_full_name|default:team.leader.username }}
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label for="{{ form.new_leader.id_for_label }}" class="form-label fw-bold">
+                                <i class="fas fa-user me-2"></i>Select New Team Leader
+                            </label>
+                            {{ form.new_leader }}
+                            {% if form.new_leader.errors %}
+                                <div class="text-danger mt-1">
+                                    {% for error in form.new_leader.errors %}
+                                        <small><i class="fas fa-exclamation-circle me-1"></i>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">
+                                Choose a team member to become the new leader. This action cannot be undone.
+                            </div>
+                        </div>
+
+                        <div class="alert alert-light border" role="alert">
+                            <h6 class="alert-heading">
+                                <i class="fas fa-lightbulb me-2"></i>What happens when you transfer leadership?
+                            </h6>
+                            <ul class="mb-0">
+                                <li>The new leader will have full control over the team</li>
+                                <li>You will become a regular team member</li>
+                                <li>The new leader can invite/remove members</li>
+                                <li>The new leader can transfer leadership again</li>
+                                <li>You can still leave the team at any time</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'team_detail' team.id %}" class="btn btn-outline-secondary btn-lg px-4">
+                                <i class="fas fa-arrow-left me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-warning btn-lg px-4">
+                                <i class="fas fa-crown me-2"></i>Transfer Leadership
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

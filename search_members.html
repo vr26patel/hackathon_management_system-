@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% load team_filters %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0 rounded-3">
+                <div class="card-header bg-gradient bg-primary text-white rounded-top-3">
+                    <h3 class="mb-0">
+                        <i class="fas fa-search me-2"></i>Find Team Members
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <div class="alert alert-info" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Team:</strong> {{ team.name }} | 
+                        <strong>Hackathon:</strong> {{ team.hackathon.title }} |
+                        <strong>Available Spots:</strong> {{ team.hackathon.max_team_size|subtract:team.member_count }}
+                    </div>
+
+                    <!-- Search Form -->
+                    <form method="GET" class="mb-4">
+                        <div class="input-group">
+                            {{ form.search_query }}
+                            <button class="btn btn-primary" type="submit">
+                                <i class="fas fa-search me-2"></i>Search
+                            </button>
+                        </div>
+                        <div class="form-text">
+                            Search for participants by username, first name, last name, or email address.
+                        </div>
+                    </form>
+
+                    <!-- Search Results -->
+                    {% if form.search_query.value %}
+                        {% if search_results %}
+                            <h5 class="mb-3">
+                                <i class="fas fa-users me-2"></i>Search Results
+                                <span class="badge bg-primary ms-2">{{ search_results.count }}</span>
+                            </h5>
+                            
+                            <div class="row">
+                                {% for user in search_results %}
+                                    <div class="col-md-6 col-lg-4 mb-3">
+                                        <div class="card border-0 shadow-sm h-100">
+                                            <div class="card-body text-center">
+                                                <div class="mb-3">
+                                                    <i class="fas fa-user-circle fa-3x text-primary"></i>
+                                                </div>
+                                                <h6 class="card-title mb-1">
+                                                    {% if user.first_name or user.last_name %}
+                                                        {{ user.first_name }} {{ user.last_name }}
+                                                    {% else %}
+                                                        {{ user.username }}
+                                                    {% endif %}
+                                                </h6>
+                                                <p class="text-muted small mb-2">@{{ user.username }}</p>
+                                                <p class="text-muted small mb-3">{{ user.email }}</p>
+                                                
+                                                <form method="POST" action="{% url 'add_team_member' team.id user.id %}" class="d-inline">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-success btn-sm">
+                                                        <i class="fas fa-user-plus me-1"></i>Add to Team
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-5">
+                                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                                <h5 class="text-muted">No results found</h5>
+                                <p class="text-muted">Try searching with different keywords or check if the person is registered for this hackathon.</p>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Search for Team Members</h5>
+                            <p class="text-muted">Enter a search term above to find participants who can join your team.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Team Info Card -->
+            <div class="card shadow-lg border-0 rounded-3 mb-4">
+                <div class="card-header bg-gradient bg-info text-white rounded-top-3">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Team Information
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <h6 class="card-title">{{ team.name }}</h6>
+                    <p class="text-muted mb-3">{{ team.hackathon.title }}</p>
+                    
+                    <div class="row text-center mb-3">
+                        <div class="col-6">
+                            <h5 class="text-primary">{{ team.member_count }}</h5>
+                            <small class="text-muted">Current</small>
+                        </div>
+                        <div class="col-6">
+                            <h5 class="text-success">{{ team.hackathon.max_team_size }}</h5>
+                            <small class="text-muted">Maximum</small>
+                        </div>
+                    </div>
+                    
+                    <div class="progress mb-3">
+                        <div class="progress-bar bg-success" 
+                             style="width: {{ team.member_count|percentage:team.hackathon.max_team_size }}%">
+                        </div>
+                    </div>
+                    
+                    <small class="text-muted">
+                        {{ team.hackathon.max_team_size|subtract:team.member_count }} spots available
+                    </small>
+                </div>
+            </div>
+
+            <!-- Current Members Card -->
+            <div class="card shadow-lg border-0 rounded-3">
+                <div class="card-header bg-gradient bg-success text-white rounded-top-3">
+                    <h5 class="mb-0">
+                        <i class="fas fa-users me-2"></i>Current Members
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    {% if team.members.all %}
+                        <div class="list-group list-group-flush">
+                            {% for member in team.members.all %}
+                                <div class="list-group-item border-0 px-0 py-2">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-user-circle fa-2x text-primary me-3"></i>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-0">
+                                                {% if member.first_name or member.last_name %}
+                                                    {{ member.first_name }} {{ member.last_name }}
+                                                {% else %}
+                                                    {{ member.username }}
+                                                {% endif %}
+                                            </h6>
+                                            <small class="text-muted">@{{ member.username }}</small>
+                                        </div>
+                                        {% if member == team.leader %}
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="fas fa-crown me-1"></i>Leader
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center mb-0">No members yet</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

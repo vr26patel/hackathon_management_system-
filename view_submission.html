@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0">
+                        <i class="fas fa-project-diagram me-2"></i>
+                        Project Submission - {{ hackathon.title }}
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <!-- Team Information -->
+                    <div class="mb-4">
+                        <h5><i class="fas fa-users me-2"></i>Team Information</h5>
+                        {% if team %}
+                            <div class="alert alert-info">
+                                <strong>Team Name:</strong> {{ team.name }}<br>
+                                <strong>Members:</strong>
+                                <ul class="list-unstyled ms-3 mt-2">
+                                    {% for member in team.members.all %}
+                                    <li>
+                                        <i class="fas fa-user text-secondary me-1"></i>
+                                        {% if member.first_name or member.last_name %}
+                                            {{ member.first_name }} {{ member.last_name }}
+                                            {% if member.username %}({{ member.username }}){% endif %}
+                                        {% else %}
+                                            {{ member.username }}
+                                        {% endif %}
+                                        {% if member == request.user %}
+                                            <span class="badge bg-success ms-1">You</span>
+                                        {% endif %}
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-warning">
+                                <strong>Individual Submission</strong><br>
+                                Submitted by: 
+                                {% if submission.registration.user.first_name or submission.registration.user.last_name %}
+                                    {{ submission.registration.user.first_name }} {{ submission.registration.user.last_name }}
+                                {% else %}
+                                    {{ submission.registration.user.username }}
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Project Links -->
+                    <div class="mb-4">
+                        <h5><i class="fas fa-link me-2"></i>Project Links</h5>
+                        <div class="row">
+                            {% if submission.github_link %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card border-primary">
+                                    <div class="card-body text-center">
+                                        <i class="fab fa-github fa-3x text-primary mb-2"></i>
+                                        <h6>GitHub Repository</h6>
+                                        <a href="{{ submission.github_link }}" target="_blank" class="btn btn-outline-primary">
+                                            <i class="fab fa-github me-1"></i>View Repository
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            {% if submission.video_link %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card border-danger">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-video fa-3x text-danger mb-2"></i>
+                                        <h6>Video Demo</h6>
+                                        <a href="{{ submission.video_link }}" target="_blank" class="btn btn-outline-danger">
+                                            <i class="fas fa-video me-1"></i>Watch Demo
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            {% if submission.documentation %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card border-success">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-file-alt fa-3x text-success mb-2"></i>
+                                        <h6>Documentation</h6>
+                                        <a href="{{ submission.documentation.url }}" target="_blank" class="btn btn-outline-success">
+                                            <i class="fas fa-file-alt me-1"></i>View Docs
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Submission Details -->
+                    <div class="mb-4">
+                        <h5><i class="fas fa-info-circle me-2"></i>Submission Details</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Hackathon:</strong> {{ hackathon.title }}</p>
+                                <p><strong>Start Date:</strong> {{ hackathon.start_date|date:"M d, Y" }}</p>
+                                <p><strong>End Date:</strong> {{ hackathon.end_date|date:"M d, Y" }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Location:</strong> {{ hackathon.location }}</p>
+                                <p><strong>Submitted:</strong> {{ submission.submitted_at|date:"M d, Y H:i" }}</p>
+                                {% if hackathon.prize %}
+                                <p><strong>Prize:</strong> {{ hackathon.prize }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'event_detail' hackathon.pk %}" class="btn btn-info">
+                            <i class="fas fa-arrow-left me-1"></i>Back to Hackathon
+                        </a>
+                        <a href="{% url 'submit_project' hackathon.pk %}" class="btn btn-warning">
+                            <i class="fas fa-edit me-1"></i>Edit Submission
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

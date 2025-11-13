@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid mt-4">
+    <h2><i class="fas fa-chart-line me-2"></i>Enhanced Analytics Dashboard</h2>
+    
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ total_hackathons }}</h4>
+                            <p class="card-text">Total Hackathons</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-trophy fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ total_users }}</h4>
+                            <p class="card-text">Total Users</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-users fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ total_submissions }}</h4>
+                            <p class="card-text">Total Submissions</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-project-diagram fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ total_teams }}</h4>
+                            <p class="card-text">Total Teams</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-user-friends fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Recent Hackathons Stats -->
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Recent Hackathons Statistics</h5>
+                </div>
+                <div class="card-body">
+                    {% if hackathon_stats %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Hackathon</th>
+                                        <th>Registrations</th>
+                                        <th>Submissions</th>
+                                        <th>Teams</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for stat in hackathon_stats %}
+                                    <tr>
+                                        <td>{{ stat.hackathon.title }}</td>
+                                        <td>
+                                            <span class="badge bg-primary">{{ stat.registrations }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-success">{{ stat.submissions }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">{{ stat.teams }}</span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No hackathons found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Scoring Submissions -->
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-trophy me-2"></i>Top Scoring Submissions</h5>
+                </div>
+                <div class="card-body">
+                    {% if top_submissions %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Project</th>
+                                        <th>Hackathon</th>
+                                        <th>Average Score</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in top_submissions %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ item.submission.registration.user.username }}</strong>
+                                        </td>
+                                        <td>{{ item.submission.registration.hackathon.title }}</td>
+                                        <td>
+                                            <span class="badge bg-warning text-dark">{{ item.avg_score }}/40</span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No scored submissions found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="row mt-4">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-chart-area me-2"></i>Hackathon Participation Trends</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="participationChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Submission Status</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="submissionChart" width="200" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

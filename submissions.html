@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-clipboard-list me-2"></i>Submissions for {{ hackathon.title }}</h2>
+        <a href="{% url 'judges_hackathons' %}" class="btn btn-outline-primary">
+            <i class="fas fa-arrow-left me-1"></i>Back to Hackathons
+        </a>
+    </div>
+
+    {% if submissions %}
+    <div class="row">
+        {% for submission in submissions %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-project-diagram me-2"></i>
+                        {{ submission.registration.user.username }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6 class="text-muted"><i class="fas fa-users me-1"></i>Team Information:</h6>
+                        {% if submission.team %}
+                        <p class="mb-1">
+                            <strong>Team:</strong> {{ submission.team.name }}
+                        </p>
+                        <p class="mb-1"><strong>Members:</strong></p>
+                        <ul class="list-unstyled ms-3">
+                            {% for member in submission.team.members.all %}
+                            <li>
+                                <i class="fas fa-user text-secondary me-1"></i>
+                                {% if member.first_name or member.last_name %}
+                                    {{ member.first_name }} {{ member.last_name }}
+                                    {% if member.username %}({{ member.username }}){% endif %}
+                                {% else %}
+                                    {{ member.username }}
+                                {% endif %}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <p class="text-muted">
+                            Individual submission by 
+                            {% if submission.registration.user.first_name or submission.registration.user.last_name %}
+                                {{ submission.registration.user.first_name }} {{ submission.registration.user.last_name }}
+                            {% else %}
+                                {{ submission.registration.user.username }}
+                            {% endif %}
+                        </p>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <h6 class="text-muted"><i class="fas fa-link me-1"></i>Project Links:</h6>
+                        {% if submission.github_link %}
+                        <p class="mb-1">
+                            <i class="fab fa-github me-1"></i>
+                            <a href="{{ submission.github_link }}" target="_blank" class="text-decoration-none">
+                                GitHub Repository
+                            </a>
+                        </p>
+                        {% endif %} 
+                        {% if submission.video_link %}
+                        <p class="mb-1">
+                            <i class="fas fa-video me-1"></i>
+                            <a href="{{ submission.video_link }}" target="_blank" class="text-decoration-none">
+                                Video Demo
+                            </a>
+                        </p>
+                        {% endif %}
+                        {% if submission.documentation %}
+                        <p class="mb-1">
+                            <i class="fas fa-file-alt me-1"></i>
+                            <a href="{{ submission.documentation.url }}" target="_blank" class="text-decoration-none">
+                                Documentation
+                            </a>
+                        </p>
+                        {% endif %}
+                    </div>
+                    <p class="card-text">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar-alt me-1"></i>
+                            Submitted: {{ submission.submitted_at|date:"M d, Y H:i" }}
+                        </small>
+                    </p>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <div class="d-grid">
+                        <a href="{% url 'score_submission' submission.id %}" class="btn btn-success">
+                            <i class="fas fa-star me-1"></i>Score Project
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <div class="mb-4">
+            <i class="fas fa-clipboard-list fa-5x text-muted"></i>
+        </div>
+        <h4 class="text-muted">No submissions yet</h4>
+        <p class="text-muted">No projects have been submitted for this hackathon yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

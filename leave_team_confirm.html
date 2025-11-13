@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0 rounded-3">
+                <div class="card-header bg-gradient bg-danger text-white rounded-top-3">
+                    <h3 class="mb-0">
+                        <i class="fas fa-sign-out-alt me-2"></i>Leave Team
+                    </h3>
+                </div>
+                <div class="card-body p-5">
+                    <div class="alert alert-danger" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Warning:</strong> Are you sure you want to leave {{ team.name }}? 
+                        This action cannot be undone.
+                    </div>
+
+                    <div class="alert alert-info" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Team:</strong> {{ team.name }} | 
+                        <strong>Hackathon:</strong> {{ team.hackathon.title }} |
+                        <strong>Current Members:</strong> {{ team.member_count }}/{{ team.hackathon.max_team_size }}
+                    </div>
+
+                    {% if team.leader == request.user and team.members.count > 1 %}
+                        <div class="alert alert-warning" role="alert">
+                            <i class="fas fa-crown me-2"></i>
+                            <strong>You are the team leader!</strong> If you leave, leadership will be transferred to another member.
+                            Consider transferring leadership first if you want to ensure the team continues properly.
+                        </div>
+                    {% endif %}
+
+                    {% if team.members.count == 1 %}
+                        <div class="alert alert-danger" role="alert">
+                            <i class="fas fa-trash me-2"></i>
+                            <strong>You are the only member!</strong> If you leave, the team will be deleted permanently.
+                        </div>
+                    {% endif %}
+
+                    <div class="card border-warning mb-4">
+                        <div class="card-header bg-warning text-dark">
+                            <h6 class="mb-0">
+                                <i class="fas fa-users me-2"></i>Current Team Members
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            {% for member in team.members.all %}
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-user-circle fa-2x text-primary me-3"></i>
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-0">
+                                            {% if member.first_name or member.last_name %}
+                                                {{ member.first_name }} {{ member.last_name }}
+                                            {% else %}
+                                                {{ member.username }}
+                                            {% endif %}
+                                            {% if member == request.user %}
+                                                <span class="badge bg-success ms-2">You</span>
+                                            {% endif %}
+                                            {% if member == team.leader %}
+                                                <span class="badge bg-warning text-dark ms-2">
+                                                    <i class="fas fa-crown me-1"></i>Leader
+                                                </span>
+                                            {% endif %}
+                                        </h6>
+                                        <small class="text-muted">@{{ member.username }}</small>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="alert alert-light border" role="alert">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-lightbulb me-2"></i>What happens when you leave?
+                        </h6>
+                        <ul class="mb-0">
+                            {% if team.leader == request.user and team.members.count > 1 %}
+                                <li>Leadership will be transferred to another team member</li>
+                            {% endif %}
+                            {% if team.members.count == 1 %}
+                                <li>The team will be permanently deleted</li>
+                                <li>Any team submissions will be lost</li>
+                            {% else %}
+                                <li>You will be removed from the team</li>
+                                <li>You can join another team or create a new one</li>
+                            {% endif %}
+                            <li>You will still be registered for the hackathon</li>
+                        </ul>
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'team_detail' team.id %}" class="btn btn-outline-secondary btn-lg px-4">
+                                <i class="fas fa-arrow-left me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-danger btn-lg px-4">
+                                <i class="fas fa-sign-out-alt me-2"></i>Leave Team
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

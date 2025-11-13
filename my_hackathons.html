@@ -1,0 +1,93 @@
+{% extends 'base.html' %} {% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-rocket me-2"></i>My Hackathons</h2>
+    </div>
+
+    {% if registrations %}
+    <div class="row">
+        {% for reg in registrations %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-trophy text-warning me-2"></i>
+                        {{ reg.hackathon.title }}
+                    </h5>
+                    <p class="card-text">
+                        <strong>Start Date:</strong> {{
+                        reg.hackathon.start_date|date:"M d, Y" }}<br />
+                        <strong>End Date:</strong> {{
+                        reg.hackathon.end_date|date:"M d, Y" }}<br />
+                        <strong>Location:</strong> {{ reg.hackathon.location
+                        }}<br />
+                        {% if reg.hackathon.prize %}
+                        <strong>Prize:</strong> {{ reg.hackathon.prize }}<br />
+                        {% endif %}
+                        {% if reg.team %}
+                        <strong>Team:</strong> {{ reg.team.name }}<br />
+                        <strong>Team Members:</strong> {{ reg.team.members.count }} member(s)
+                        {% else %}
+                        <strong>Participation:</strong> Individual
+                        {% endif %}
+                    </p>
+                    <p class="card-text">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar-alt me-1"></i>
+                            Registered: {{ reg.registered_at|date:"M d, Y" }}
+                        </small>
+                    </p>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <div
+                        class="d-flex justify-content-between align-items-center"
+                    >
+                        {% if reg.submission %}
+                        <a
+                            href="{% url 'view_submission' reg.hackathon.pk %}"
+                            class="btn btn-info btn-sm"
+                        >
+                            <i class="fas fa-eye me-1"></i>Live Preview
+                        </a>
+                        <a
+                            href="{% url 'submit_project' reg.hackathon.pk %}"
+                            class="btn btn-warning btn-sm"
+                        >
+                            <i class="fas fa-edit me-1"></i>Edit Project
+                        </a>
+                        {% else %}
+                        <a
+                            href="{% url 'event_detail' reg.hackathon.pk %}"
+                            class="btn btn-info btn-sm"
+                        >
+                            <i class="fas fa-eye me-1"></i>View Details
+                        </a>
+                        <a
+                            href="{% url 'submit_project' reg.hackathon.pk %}"
+                            class="btn btn-success btn-sm"
+                        >
+                            <i class="fas fa-upload me-1"></i>Submit Project
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <div class="mb-4">
+            <i class="fas fa-rocket fa-5x text-muted"></i>
+        </div>
+        <h4 class="text-muted">No hackathons registered yet</h4>
+        <p class="text-muted">
+            Browse available hackathons and join the excitement!
+        </p>
+        <a href="{% url 'event_list' %}" class="btn btn-primary">
+            <i class="fas fa-search me-1"></i>Browse Hackathons
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0 rounded-3">
+                <div class="card-header bg-gradient bg-success text-white rounded-top-3">
+                    <h3 class="mb-0">
+                        <i class="fas fa-user-plus me-2"></i>Invite Team Member
+                    </h3>
+                </div>
+                <div class="card-body p-5">
+                    <div class="alert alert-info" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Team:</strong> {{ team.name }} | 
+                        <strong>Hackathon:</strong> {{ team.hackathon.title }} |
+                        <strong>Current Members:</strong> {{ team.member_count }}/{{ team.hackathon.max_team_size }}
+                    </div>
+
+                    {% if not team.can_add_member %}
+                        <div class="alert alert-warning" role="alert">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Team is Full!</strong> Your team has reached the maximum capacity of {{ team.hackathon.max_team_size }} members.
+                        </div>
+                    {% else %}
+                        <form method="POST">
+                            {% csrf_token %}
+                            
+                            <div class="mb-4">
+                                <label for="{{ form.invitee_email.id_for_label }}" class="form-label fw-bold">
+                                    <i class="fas fa-envelope me-2"></i>Email Address
+                                </label>
+                                {{ form.invitee_email }}
+                                {% if form.invitee_email.errors %}
+                                    <div class="text-danger mt-1">
+                                        {% for error in form.invitee_email.errors %}
+                                            <small><i class="fas fa-exclamation-circle me-1"></i>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">
+                                    Enter the email address of the person you want to invite to join your team.
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="{{ form.message.id_for_label }}" class="form-label fw-bold">
+                                    <i class="fas fa-comment me-2"></i>Personal Message (Optional)
+                                </label>
+                                {{ form.message }}
+                                {% if form.message.errors %}
+                                    <div class="text-danger mt-1">
+                                        {% for error in form.message.errors %}
+                                            <small><i class="fas fa-exclamation-circle me-1"></i>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">
+                                    Add a personal message to make your invitation more appealing.
+                                </div>
+                            </div>
+
+                            <div class="alert alert-light border" role="alert">
+                                <h6 class="alert-heading">
+                                    <i class="fas fa-lightbulb me-2"></i>Invitation Details
+                                </h6>
+                                <ul class="mb-0">
+                                    <li>The invitation will expire in <strong>7 days</strong></li>
+                                    <li>The person must be registered for this hackathon to accept</li>
+                                    <li>They will receive a notification about the invitation</li>
+                                    <li>You can cancel the invitation at any time</li>
+                                </ul>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a href="{% url 'team_detail' team.id %}" class="btn btn-outline-secondary btn-lg px-4">
+                                    <i class="fas fa-arrow-left me-2"></i>Back to Team
+                                </a>
+                                <button type="submit" class="btn btn-success btn-lg px-4">
+                                    <i class="fas fa-paper-plane me-2"></i>Send Invitation
+                                </button>
+                            </div>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Team Invitation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px 10px 0 0;
+        }
+        .content {
+            background: #f9f9f9;
+            padding: 30px;
+            border-radius: 0 0 10px 10px;
+        }
+        .button {
+            display: inline-block;
+            background: #007bff;
+            color: white;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 10px 5px;
+        }
+        .button:hover {
+            background: #0056b3;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎉 Team Invitation</h1>
+        <p>You've been invited to join a hackathon team!</p>
+    </div>
+    
+    <div class="content">
+        <h2>Hello!</h2>
+        
+        <p><strong>{{ inviter.get_full_name|default:inviter.username }}</strong> has invited you to join their team <strong>"{{ team.name }}"</strong> for the hackathon <strong>"{{ team.hackathon.title }}"</strong>.</p>
+        
+        {% if message %}
+        <div style="background: #e9ecef; padding: 15px; border-radius: 5px; margin: 20px 0;">
+            <strong>Message from {{ inviter.get_full_name|default:inviter.username }}:</strong><br>
+            {{ message }}
+        </div>
+        {% endif %}
+        
+        <h3>Hackathon Details:</h3>
+        <ul>
+            <li><strong>Event:</strong> {{ team.hackathon.title }}</li>
+            <li><strong>Location:</strong> {{ team.hackathon.location }}</li>
+            <li><strong>Start Date:</strong> {{ team.hackathon.start_date }}</li>
+            <li><strong>End Date:</strong> {{ team.hackathon.end_date }}</li>
+            <li><strong>Team Size:</strong> {{ team.member_count }}/{{ team.hackathon.max_team_size }} members</li>
+        </ul>
+        
+        <div style="text-align: center; margin: 30px 0;">
+            <a href="{{ accept_url }}" class="button">✅ Accept Invitation</a>
+            <a href="{{ decline_url }}" class="button" style="background: #dc3545;">❌ Decline Invitation</a>
+        </div>
+        
+        <p><strong>Note:</strong> This invitation expires on {{ invitation.expires_at|date:"F j, Y" }} at {{ invitation.expires_at|time:"g:i A" }}.</p>
+        
+        <p>If you don't have an account yet, you can <a href="{{ signup_url }}">sign up here</a> to join the platform.</p>
+    </div>
+    
+    <div class="footer">
+        <p>This invitation was sent from the Hackathon Management System.</p>
+        <p>If you have any questions, please contact the event organizers.</p>
+    </div>
+</body>
+</html>

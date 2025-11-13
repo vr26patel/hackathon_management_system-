@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Clone Hackathon{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="mb-3"><i class="fas fa-copy me-2 text-warning"></i>Clone Hackathon</h3>
+                <p>Are you sure you want to clone "<strong>{{ hackathon.title }}</strong>"?</p>
+                <p class="text-muted">This will create a copy of the hackathon with the same details. You can edit it after cloning.</p>
+                
+                <div class="alert alert-info">
+                    <strong>Note:</strong> The cloned hackathon will be named "{{ hackathon.title }} (Copy)" and will have:
+                    <ul class="mb-0 mt-2">
+                        <li>Same description, dates, and settings</li>
+                        <li>Same banner image (if exists)</li>
+                        <li>No registrations or teams</li>
+                    </ul>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-copy me-1"></i>Yes, Clone It
+                        </button>
+                        <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

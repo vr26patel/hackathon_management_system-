@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}{% if form.instance.pk %}Edit Hackathon{% else %}Create Hackathon{% endif %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h3 class="mb-3">{% if form.instance.pk %}Edit{% else %}Create{% endif %} Hackathon</h3>
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}
+                <div class="text-danger small">{{ field.errors|striptags }}</div>
+              {% endif %}
+            </div>
+          {% endfor %}
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save me-1"></i>Save
+            </button>
+            {% if request.user.is_superuser %}
+            <a class="btn btn-outline-secondary" href="{% url 'admin_dashboard' %}">Cancel</a>
+            {% else %}
+            <a class="btn btn-outline-secondary" href="{% url 'event_list' %}">Cancel</a>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-3"><i class="fas fa-id-badge me-2"></i>Judge Profile</h2>
+  {% if judge %}
+  <div class="card shadow-sm border-0">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="mb-2"><strong>Name:</strong> {{ judge.user.get_full_name|default:judge.user.username }}</div>
+          <div class="mb-2"><strong>Email:</strong> {{ judge.user.email }}</div>
+          <div class="mb-2"><strong>Expertise:</strong> {{ judge.expertise|default:"—" }}</div>
+        </div>
+        <div class="col-md-6">
+          <div class="mb-2"><strong>Bio:</strong></div>
+          <p class="mb-0">{{ judge.bio|default:"No bio provided." }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="alert alert-warning d-flex align-items-center mt-3" role="alert">
+    <i class="fas fa-exclamation-triangle me-2"></i>No judge profile found for your account.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

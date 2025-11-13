@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-gavel me-2"></i>Manage Judges</h2>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addJudgeModal">
+            <i class="fas fa-plus me-1"></i>Add Judge
+        </button>
+    </div>
+
+    {% if judges %}
+    <div class="row">
+        {% for judge in judges %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-user-tie me-2"></i>{{ judge.user.username }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">
+                        <strong>Name:</strong> 
+                        {% if judge.user.first_name or judge.user.last_name %}
+                            {{ judge.user.first_name }} {{ judge.user.last_name }}
+                        {% else %}
+                            {{ judge.user.username }}
+                        {% endif %}
+                    </p>
+                    <p class="card-text">
+                        <strong>Email:</strong> {{ judge.user.email }}
+                    </p>
+                    {% if judge.expertise %}
+                    <p class="card-text">
+                        <strong>Expertise:</strong> {{ judge.expertise }}
+                    </p>
+                    {% endif %}
+                    {% if judge.bio %}
+                    <p class="card-text">
+                        <strong>Bio:</strong> {{ judge.bio|truncatewords:20 }}
+                    </p>
+                    {% endif %}
+                    <p class="card-text">
+                        <strong>Assigned Hackathons:</strong> {{ judge.hackathons.count }}
+                    </p>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <div class="d-flex justify-content-between">
+                        <a href="#" class="btn btn-info btn-sm">
+                            <i class="fas fa-eye me-1"></i>View Details
+                        </a>
+                        <button class="btn btn-warning btn-sm">
+                            <i class="fas fa-edit me-1"></i>Edit
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <div class="mb-4">
+            <i class="fas fa-gavel fa-5x text-muted"></i>
+        </div>
+        <h4 class="text-muted">No judges found</h4>
+        <p class="text-muted">Add judges to start evaluating hackathon submissions.</p>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addJudgeModal">
+            <i class="fas fa-plus me-1"></i>Add First Judge
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Add Judge Modal -->
+<div class="modal fade" id="addJudgeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add New Judge</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" class="form-control" id="username" name="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="expertise" class="form-label">Expertise</label>
+                        <input type="text" class="form-control" id="expertise" name="expertise">
+                    </div>
+                    <div class="mb-3">
+                        <label for="bio" class="form-label">Bio</label>
+                        <textarea class="form-control" id="bio" name="bio" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Judge</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

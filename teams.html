@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Teams</h2>
+        {% if request.user.is_staff or request.user.is_superuser %}
+            <a href="{% url 'team_create' %}" class="btn btn-success">
+                <i class="fas fa-plus-circle"></i> Create New Team
+            </a>
+        {% endif %}
+    </div>
+
+    {% if teams %}
+        <div class="row">
+            {% for team in teams %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="fas fa-users text-primary me-2"></i>{{ team.name }}
+                            </h5>
+                            <p class="card-text">
+                                <strong>Hackathon:</strong> {{ team.hackathon.title }}<br>
+                                <strong>Members ({{ team.members.count }}):</strong><br>
+                                {% if team.members.all %}
+                                    <ul class="list-unstyled ms-3">
+                                        {% for member in team.members.all %}
+                                            <li>
+                                                <i class="fas fa-user text-secondary me-1"></i>
+                                                {{ member.first_name }} {{ member.last_name }}
+                                                {% if member.username %}({{ member.username }}){% endif %}
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                {% else %}
+                                    <span class="text-muted">No members yet</span>
+                                {% endif %}
+                            </p>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar-alt me-1"></i>Created: {{ team.created_at|date:"M d, Y" }}
+                                </small>
+                            </p>
+                        </div>
+                        {% if request.user.is_staff or request.user.is_superuser %}
+                            <div class="card-footer bg-transparent">
+                                <div class="d-flex justify-content-between">
+                                    <a href="{% url 'team_detail' team.id %}" class="btn btn-outline-secondary btn-sm">
+                                        <i class="fas fa-eye"></i> View Details
+                                    </a>
+                                    <a href="{% url 'team_edit' team.id %}" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    <a href="{% url 'team_delete' team.id %}" class="btn btn-danger btn-sm">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </a>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="fas fa-users fa-5x text-muted"></i>
+            </div>
+            <h4 class="text-muted">No teams found</h4>
+            <p class="text-muted">You're not part of any team yet. Join a hackathon and create or join a team!</p>
+            <a href="{% url 'event_list' %}" class="btn btn-primary">
+                <i class="fas fa-rocket me-1"></i>Browse Hackathons
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

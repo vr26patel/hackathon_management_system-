@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0">
+                        <i class="fas fa-star me-2"></i>
+                        Score Project - {{ submission.registration.hackathon.title }}
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <!-- Project Information -->
+                    <div class="mb-4">
+                        <h5><i class="fas fa-info-circle me-2"></i>Project Information</h5>
+                        <div class="alert alert-info">
+                            <p><strong>Participant:</strong> 
+                                {% if submission.registration.user.first_name or submission.registration.user.last_name %}
+                                    {{ submission.registration.user.first_name }} {{ submission.registration.user.last_name }}
+                                {% else %}
+                                    {{ submission.registration.user.username }}
+                                {% endif %}
+                            </p>
+                            {% if team %}
+                            <p><strong>Team:</strong> {{ team.name }}</p>
+                            <p><strong>Team Members:</strong></p>
+                            <ul>
+                                {% for member in team.members.all %}
+                                <li>
+                                    {% if member.first_name or member.last_name %}
+                                        {{ member.first_name }} {{ member.last_name }}
+                                        {% if member.username %}({{ member.username }}){% endif %}
+                                    {% else %}
+                                        {{ member.username }}
+                                    {% endif %}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Project Links -->
+                    <div class="mb-4">
+                        <h5><i class="fas fa-link me-2"></i>Project Links</h5>
+                        <div class="row">
+                            {% if submission.github_link %}
+                            <div class="col-md-6 mb-2">
+                                <a href="{{ submission.github_link }}" target="_blank" class="btn btn-outline-primary w-100">
+                                    <i class="fab fa-github me-1"></i>View GitHub Repository
+                                </a>
+                            </div>
+                            {% endif %}
+                            {% if submission.video_link %}
+                            <div class="col-md-6 mb-2">
+                                <a href="{{ submission.video_link }}" target="_blank" class="btn btn-outline-danger w-100">
+                                    <i class="fas fa-video me-1"></i>Watch Video Demo
+                                </a>
+                            </div>
+                            {% endif %}
+                            {% if submission.documentation %}
+                            <div class="col-md-6 mb-2">
+                                <a href="{{ submission.documentation.url }}" target="_blank" class="btn btn-outline-success w-100">
+                                    <i class="fas fa-file-alt me-1"></i>View Documentation
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Scoring Form -->
+                    <div class="mb-4">
+                        <h5><i class="fas fa-star me-2"></i>Scoring Criteria</h5>
+                        <form method="POST">
+                            {% csrf_token %}
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.innovation.id_for_label }}" class="form-label">
+                                        <strong>Innovation (1-10)</strong>
+                                    </label>
+                                    <small class="form-text text-muted d-block">How creative and original is the solution?</small>
+                                    {{ form.innovation }}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.impact.id_for_label }}" class="form-label">
+                                        <strong>Impact (1-10)</strong>
+                                    </label>
+                                    <small class="form-text text-muted d-block">How significant is the problem being solved?</small>
+                                    {{ form.impact }}
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.presentation.id_for_label }}" class="form-label">
+                                        <strong>Presentation (1-10)</strong>
+                                    </label>
+                                    <small class="form-text text-muted d-block">How well is the project presented and communicated?</small>
+                                    {{ form.presentation }}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.technical_quality.id_for_label }}" class="form-label">
+                                        <strong>Technical Quality (1-10)</strong>
+                                    </label>
+                                    <small class="form-text text-muted d-block">How well is the code implemented and architected?</small>
+                                    {{ form.technical_quality }}
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="{{ form.feedback.id_for_label }}" class="form-label">
+                                    <strong>Feedback</strong>
+                                </label>
+                                <small class="form-text text-muted d-block">Provide constructive feedback and suggestions for improvement.</small>
+                                {{ form.feedback }}
+                            </div>
+                            
+                            {% if existing_score %}
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle me-1"></i>
+                                You have already scored this project. Submitting again will update your previous score.
+                            </div>
+                            {% endif %}
+                            
+                            <div class="d-flex justify-content-between">
+                                <a href="{% url 'judge_submissions' submission.registration.hackathon.id %}" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left me-1"></i>Back to Submissions
+                                </a>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-save me-1"></i>Submit Score
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
